@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n4hxhrY1/JEvKr8FAdL1Hmjf3vbba+V1PqroZSw448U='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-n4fqrJwtQfug1vb/yPdxdwdgRkIZnmyaFk3Ly5JyUFQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
 <meta name="theme-color" content="#06120B">
 <title>Ecosistem TEG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -919,7 +919,7 @@ html.vt .pagina{animation:none}
 .pin:hover{color:var(--k-galben);border-color:var(--line)}.pin.on{color:var(--k-galben)}.pin.on svg{fill:currentColor}
 .rt{position:relative}.rt::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--k,transparent)}
 .rt .m .kc{height:20px;font-size:11.5px}
-.top3{margin:4px 0 18px}.top-cap{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.top-cap h2{margin:0}
+.top3{margin:4px 0 18px}.top-cap{display:flex;align-items:baseline;gap:12px;margin-bottom:10px;flex-wrap:wrap}.top-cap h2{margin:0}.top-cap [data-confirma]{margin-left:auto;align-self:center}
 .top-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .top-s{display:flex;align-items:center;gap:12px;min-height:74px;padding:12px 14px;border-radius:var(--r3);background:var(--surface);border:1px solid var(--line);position:relative;overflow:hidden;cursor:pointer;transition:transform .2s var(--ease),border-color .2s}
 .top-s:not(.gol)::before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,color-mix(in srgb,var(--k) 16%,transparent),transparent 60%);pointer-events:none}
@@ -1028,7 +1028,7 @@ td.num.neg{color:var(--k-rosu)}
 
 <script>
 'use strict';
-var VER = '0.11.0';
+var VER = '0.11.1';
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('încadrat'); }
 var API = 'https://script.google.com/macros/s/AKfycbwbmB-2kFQXtYGAWs1skzBr2QVOBTBF8Tc4VcWWpbelzpO6Yssfx1UYxk1mOqLnkpEsAQ/exec';
 var S = { sesiune: null };
@@ -1564,8 +1564,11 @@ function topHtml(lista) {
     return '<div class="top-s k-' + catCul(c) + '" data-id="' + esc(t.ID) + '" role="button" tabindex="0"><span class="top-nr">' + (i + 1) + '</span><div class="top-c"><b>' + esc(t.Titlu) + '</b><span>' + catChip(c) + timpPill(t) + '</span></div>' +
       '<div class="top-a">' + (i ? '<button type="button" class="ib mic" data-sus="' + i + '" aria-label="Mută mai sus">' + ic('sus') + '</button>' : '') + '<button type="button" class="ib mic" data-scoate="' + esc(t.ID) + '" aria-label="Scoate din top">' + ic('x') + '</button></div></div>';
   }).join('');
+  // v0.11.1: dimineața platforma propune topul (întârziatele, cele de azi, urgentele); omul îl confirmă sau îl schimbă
+  var auto = top.setatDe === 'propus automat' && !top.deIeri && top.ids.length, ora = (/(\d{1,2}:\d{2})\s*$/.exec(String(top.la || '')) || [])[1];
   return '<section class="top3" aria-label="Top 3 azi"><div class="top-cap"><h2>' + (eu ? 'Top 3 azi' : 'Top 3 azi pentru Tamara') + '</h2><span class="mic-t">' +
-    (top.deIeri && top.ids.length ? 'rămase din ' + esc(top.data) + ', alege-le pe cele de azi' : top.setatDe ? 'ales de ' + esc(top.setatDe) : 'alege-l tu sau din Cockpit') + '</span></div><div class="top-g">' + sloturi + '</div></section>';
+    (top.deIeri && top.ids.length ? 'rămase din ' + esc(top.data) + ', alege-le pe cele de azi' : auto ? 'propus automat' + (ora ? ' la ' + esc(ora) : '') + ': întârziatele și cele cu termen azi. Confirmă-l sau schimbă-l cu steluța.' : top.setatDe ? 'ales de ' + esc(top.setatDe) : 'alege-l tu sau din Cockpit') + '</span>' +
+    (auto ? '<button type="button" class="btn mic" data-confirma>Confirmă topul</button>' : '') + '</div><div class="top-g">' + sloturi + '</div></section>';
 }
 function desTop() {
   var z = document.querySelector('[data-top3]'); if (!z) return;
@@ -1574,6 +1577,7 @@ function desTop() {
 function legaTop(z) {
   z.querySelectorAll('.top-s[data-id]').forEach(function (e) { e.onclick = function (ev) { if (ev.target.closest('button')) return; deschideTask(e.dataset.id); }; e.onkeydown = function (ev) { if (ev.key === 'Enter' && ev.target === e) deschideTask(e.dataset.id); }; });
   z.querySelectorAll('[data-scoate]').forEach(function (b) { b.onclick = function () { comutaTop(b.dataset.scoate); }; });
+  var cf = z.querySelector('[data-confirma]'); if (cf) cf.onclick = function () { seteazaTop(TS.top.ids.slice()); };
   z.querySelectorAll('[data-sus]').forEach(function (b) { b.onclick = function () { var i = Number(b.dataset.sus), ids = TS.top.ids.slice(), x = ids[i]; ids[i] = ids[i - 1]; ids[i - 1] = x; seteazaTop(ids); }; });
 }
 async function incarcaTop() {
@@ -2675,7 +2679,8 @@ PAGINI.bot = async function (m) {
     ['Proforme, bonuri, dovezi de plată', 'Se trimit la fel; botul le leagă de factură când o găsește.'],
     ['Șefii de departament', 'Primesc pe mail fiecare factură înregistrată pe departamentele lor, cu PDF-ul atașat.']
   ];
-  var g = [['Ghid echipă: facturi și cereri de plată', 'https://drive.google.com/file/d/1AwXQsZcWlalYcnw6ode1P7u5uIEB5Zk3/view'], ['Ghid Tamara: plăți și cash flow', 'https://drive.google.com/file/d/1peqQkvZukPWeZReiG3EQEDiKmXJVl-Dy/view']];
+  // v0.11.1 (02.12): ghidurile din TEG Finance › _Platforma › Ghiduri (Tamara are acces acolo; copiile din TEG Management le vedeau doar asociații)
+  var g = [['Ghidul platformei Ecosistem (Tamara, 02.12.2026)', 'https://drive.google.com/file/d/1i46Zmj9wKG6k82DIaXVNsGSMuP8xW-S6/view'], ['Ghid echipă: facturi și cereri de plată', 'https://drive.google.com/file/d/1D0erU3Y1WYtyos0PQgq4FtwufDtcgrw3/view'], ['Ghid Tamara: plăți și cash flow', 'https://drive.google.com/file/d/1fhfYBYvM1CwrQQPMWn_v36REWv6Db-bj/view']];
   if (S.rol === 'asociat') g.push(['Ghid admini (complet)', 'https://drive.google.com/file/d/1EY9OO1RMr-IJC3yt-d3W6l6EpqQPzAZR/view']);
   m.innerHTML = '<div class="cap"><div><h1>Bot WhatsApp „TEG Facturi”</h1><p>Ce face botul azi și cum îi scrii (din ghidul pentru echipă, 09.10.2026).</p></div>' + (S.rol === 'asociat' ? '<div class="act"><a class="btn" href="#botconv">' + ic('bot') + 'Conversațiile botului</a></div>' : '') + '</div>' +
     '<div class="panou reguli">' + f.map(function (x) { return '<div><b>' + esc(x[0]) + '</b><p>' + esc(x[1]) + '</p></div>'; }).join('') + '</div>' +
