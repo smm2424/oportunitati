@@ -35,25 +35,50 @@ html,body{margin:0;background:transparent;font:15px/1.5 Inter,system-ui,-apple-s
   if (!S || !S.sesiune || !(S.exp > Date.now())) { stare('Intră mai întâi în Ecosistem', 'Contractele se deschid cu contul tău din ecosistem.teg.ro.'); return; }
   var TEMA = lum ? 'ecosistem-luminos' : 'ecosistem';
   function anuntaSesiune() { try { if (window.parent !== window) window.parent.postMessage({ ecoSesiune: 'expirata' }, location.origin); } catch (e) { } }
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'ctr', op: 'pagina', sesiune: S.sesiune }), credentials: 'omit', redirect: 'follow' })
-    .then(function (r) { return r.json(); })
-    .then(function (j) {
-      if (!j.ok) { if (/^SESIUNE/.test(j.eroare || '')) anuntaSesiune(); throw new Error(j.eroare || 'Eroare'); }
-      var cfg = JSON.stringify({ api: API, ses: S.sesiune, tema: TEMA }).replace(/</g, '\\u003c');
-      // google.script.run al platformei → Ecosistem → aceleași funcții api_ (cu omul logat aici ca actor)
-      var shim = '<script>(function(){"use strict";var C=' + cfg + ';window.ECO={tema:C.tema};' +
-        'function cheama(fn,a){return fetch(C.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({act:"ctr",sesiune:C.ses,fn:fn,args:a}),credentials:"omit",redirect:"follow"})' +
-        '.then(function(r){return r.json();}).then(function(j){if(!j.ok){if(/^SESIUNE/.test(j.eroare||"")){try{parent.postMessage({ecoSesiune:"expirata"},location.origin);}catch(e){}}throw new Error(j.eroare||"Eroare");}return j.r;});}' +
-        'function run(ok,ko){return new Proxy({},{get:function(t,k){if(typeof k!=="string")return undefined;if(k==="withSuccessHandler")return function(f){return run(f,ko);};' +
-        'if(k==="withFailureHandler")return function(f){return run(ok,f);};if(k==="withUserObject")return function(){return run(ok,ko);};' +
-        'return function(){var a=Array.prototype.slice.call(arguments);cheama(k,a).then(function(r){if(ok)ok(r);},function(e){if(ko)ko(e);});};}});}' +
-        'window.google={script:{get run(){return run(null,null);},host:{close:function(){},setHeight:function(){}}}};})();<\/script>';
-      var h = String(j.html || '').replace('<base target="_top">', '<base target="_blank">');
-      if (h.indexOf('<head>') < 0) throw new Error('pagina platformei nu are forma așteptată');
-      h = h.replace('<head>', '<head>' + shim);
-      document.open(); document.write(h); document.close();
-    })
-    .catch(function (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); });
+  // v0.11.0 (Sebastian 02.12: „se încarcă extrem de rău”): (1) datele platformei (api_init) pornesc imediat, în paralel cu pagina;
+  // (2) pagina platformei (≈ 215 KB) se ține minte în browser, pe om; se cere din nou doar când TEG Contracte are altă versiune.
+  function cheama(fn, a) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'ctr', sesiune: S.sesiune, fn: fn, args: a }), credentials: 'omit', redirect: 'follow' })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { if (/^SESIUNE/.test(j.eroare || '')) anuntaSesiune(); throw new Error(j.eroare || 'Eroare'); } return j.r; });
+  }
+  window.__ecoPre = { api_init: cheama('api_init', []) };
+  window.__ecoPre.api_init.catch(function () { });
+  var KEY = 'eco_ctr_pagina_' + (S.id || S.rol || 'u'), C = null;
+  try { C = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
+  function cerePagina(v) {
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'ctr', op: 'pagina', v: v || '', sesiune: S.sesiune }), credentials: 'omit', redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) { if (/^SESIUNE/.test(j.eroare || '')) anuntaSesiune(); throw new Error(j.eroare || 'Eroare'); }
+        if (!j.acelasi && j.html) { try { localStorage.setItem(KEY, JSON.stringify({ v: j.versiune, html: j.html, t: Date.now() })); } catch (e) { } }
+        return j;
+      });
+  }
+  function porneste(html) {
+    var cfg = JSON.stringify({ api: API, ses: S.sesiune, tema: TEMA }).replace(/</g, '\\u003c');
+    // google.script.run al platformei → Ecosistem → aceleași funcții api_ (cu omul logat aici ca actor); api_init vine din cererea pornită deja
+    var shim = '<script>(function(){"use strict";var C=' + cfg + ';window.ECO={tema:C.tema};' +
+      'function cheama(fn,a){var P=window.__ecoPre;if(P&&P[fn]&&!a.length){var p=P[fn];delete P[fn];return p;}return fetch(C.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({act:"ctr",sesiune:C.ses,fn:fn,args:a}),credentials:"omit",redirect:"follow"})' +
+      '.then(function(r){return r.json();}).then(function(j){if(!j.ok){if(/^SESIUNE/.test(j.eroare||"")){try{parent.postMessage({ecoSesiune:"expirata"},location.origin);}catch(e){}}throw new Error(j.eroare||"Eroare");}return j.r;});}' +
+      'function run(ok,ko){return new Proxy({},{get:function(t,k){if(typeof k!=="string")return undefined;if(k==="withSuccessHandler")return function(f){return run(f,ko);};' +
+      'if(k==="withFailureHandler")return function(f){return run(ok,f);};if(k==="withUserObject")return function(){return run(ok,ko);};' +
+      'return function(){var a=Array.prototype.slice.call(arguments);cheama(k,a).then(function(r){if(ok)ok(r);},function(e){if(ko)ko(e);});};}});}' +
+      'window.google={script:{get run(){return run(null,null);},host:{close:function(){},setHeight:function(){}}}};})();<\/script>';
+    var h = String(html || '').replace('<base target="_top">', '<base target="_blank">');
+    if (h.indexOf('<head>') < 0) throw new Error('pagina platformei nu are forma așteptată');
+    h = h.replace('<head>', '<head>' + shim);
+    // v0.11.0 (Sebastian 02.12: „nu e încadrat perfect în pagină”): toate cele 10 secțiuni vizibile, pe două rânduri când nu încap (înainte ultimele erau ascunse la dreapta)
+    var CSS_ECO = '<style id="eco-incadrare">html.in-eco .bara{border-radius:24px;align-items:flex-start}html.in-eco nav{flex-wrap:wrap;overflow:visible;row-gap:4px}' +
+      'html.in-eco nav button{padding:7px 12px;min-height:36px}html.in-eco .k-btn{align-self:center}html.in-eco main{padding:14px 4px 60px}@media (max-width:900px){html.in-eco nav{flex-wrap:nowrap;overflow-x:auto}}</style>';
+    h = h.indexOf('</head>') >= 0 ? h.replace('</head>', CSS_ECO + '</head>') : h.replace('<head>', '<head>' + CSS_ECO);
+    document.open(); document.write(h); document.close();
+  }
+  if (C && C.html && Date.now() - (C.t || 0) < 14 * 864e5) {
+    try { porneste(C.html); } catch (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); }
+    cerePagina(C.v).catch(function () { });   // în fundal: dacă platforma are altă versiune, o ține minte pentru data viitoare
+  } else {
+    cerePagina('').then(function (j) { porneste(j.html); }).catch(function (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); });
+  }
 })();
 </script>
 </body>
