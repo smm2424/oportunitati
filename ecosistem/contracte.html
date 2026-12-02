@@ -41,8 +41,28 @@ html,body{margin:0;background:transparent;font:15px/1.5 Inter,system-ui,-apple-s
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ act: 'ctr', sesiune: S.sesiune, fn: fn, args: a }), credentials: 'omit', redirect: 'follow' })
       .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) { if (/^SESIUNE/.test(j.eroare || '')) anuntaSesiune(); throw new Error(j.eroare || 'Eroare'); } return j.r; });
   }
-  window.__ecoPre = { api_init: cheama('api_init', []) };
-  window.__ecoPre.api_init.catch(function () { });
+  // v0.12.0 (Sebastian 02.12: „tot se încarcă greu contracte”): fiecare apel trece prin două scripturi (~3-4 s). Citirile se țin minte în browser
+  // 10 minute pe om: pagina se deschide imediat cu ce știm, iar în fundal se cere varianta nouă (pentru data viitoare). Orice scriere golește tot.
+  var LCK = 'eco_ctr_c_' + (S.id || S.rol || 'u') + '_';
+  var SWR = ['api_init', 'api_acasa', 'api_ultimaVerificare', 'api_propuneri', 'api_listaContracte', 'api_parteneri', 'api_registru', 'api_setari', 'api_numerotare', 'api_registrulCult', 'api_jurnal'];
+  var CIT = SWR.concat(['api_contract', 'api_analize', 'api_analiza', 'api_negociere', 'api_externInit', 'api_externSemnatari', 'api_externe', 'api_completareFirma', 'api_stareJob', 'api_rezultat', 'api_cashFlowPropuneri', 'api_anaf']);
+  var FARA_UITARE = ['api_ciorne', 'api_ciornaSalveaza', 'api_ciornaSterge'];
+  function lcGet(k) { try { var x = JSON.parse(localStorage.getItem(LCK + k) || 'null'); return x && Date.now() - x.t < 10 * 60e3 ? x : null; } catch (e) { return null; } }
+  function lcGol() { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf(LCK) === 0) localStorage.removeItem(k); }); } catch (e) { } }
+  function lcSet(k, r) { try { localStorage.setItem(LCK + k, JSON.stringify({ t: Date.now(), r: r })); } catch (e) { lcGol(); } }
+  window.__ecoCheama = function (fn, a) {
+    var P = window.__ecoPre; if (P && P[fn] && !a.length) { var p = P[fn]; delete P[fn]; return p; }
+    var k = fn + '|' + JSON.stringify(a);
+    if (SWR.indexOf(fn) >= 0) {
+      var x = lcGet(k), nou = cheama(fn, a).then(function (r) { if (r && r.ok !== false) lcSet(k, r); return r; });
+      if (x) { nou.catch(function () { }); return Promise.resolve(x.r); }
+      return nou;
+    }
+    if (CIT.indexOf(fn) < 0 && FARA_UITARE.indexOf(fn) < 0) lcGol();
+    return cheama(fn, a);
+  };
+  window.__ecoPre = {};
+  ['api_init', 'api_acasa', 'api_ultimaVerificare', 'api_propuneri'].forEach(function (fn) { var p = window.__ecoCheama(fn, []); p.catch(function () { }); window.__ecoPre[fn] = p; });
   var KEY = 'eco_ctr_pagina_' + (S.id || S.rol || 'u'), C = null;
   try { C = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { }
   function cerePagina(v) {
@@ -58,7 +78,7 @@ html,body{margin:0;background:transparent;font:15px/1.5 Inter,system-ui,-apple-s
     var cfg = JSON.stringify({ api: API, ses: S.sesiune, tema: TEMA }).replace(/</g, '\\u003c');
     // google.script.run al platformei → Ecosistem → aceleași funcții api_ (cu omul logat aici ca actor); api_init vine din cererea pornită deja
     var shim = '<script>(function(){"use strict";var C=' + cfg + ';window.ECO={tema:C.tema};' +
-      'function cheama(fn,a){var P=window.__ecoPre;if(P&&P[fn]&&!a.length){var p=P[fn];delete P[fn];return p;}return fetch(C.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({act:"ctr",sesiune:C.ses,fn:fn,args:a}),credentials:"omit",redirect:"follow"})' +
+      'function cheama(fn,a){if(window.__ecoCheama)return window.__ecoCheama(fn,a);var P=window.__ecoPre;if(P&&P[fn]&&!a.length){var p=P[fn];delete P[fn];return p;}return fetch(C.api,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({act:"ctr",sesiune:C.ses,fn:fn,args:a}),credentials:"omit",redirect:"follow"})' +
       '.then(function(r){return r.json();}).then(function(j){if(!j.ok){if(/^SESIUNE/.test(j.eroare||"")){try{parent.postMessage({ecoSesiune:"expirata"},location.origin);}catch(e){}}throw new Error(j.eroare||"Eroare");}return j.r;});}' +
       'function run(ok,ko){return new Proxy({},{get:function(t,k){if(typeof k!=="string")return undefined;if(k==="withSuccessHandler")return function(f){return run(f,ko);};' +
       'if(k==="withFailureHandler")return function(f){return run(ok,f);};if(k==="withUserObject")return function(){return run(ok,ko);};' +
