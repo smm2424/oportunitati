@@ -89,12 +89,17 @@ html,body{margin:0;background:transparent;font:15px/1.5 Inter,system-ui,-apple-s
     h = h.replace('<head>', '<head>' + shim);
     // v0.11.0 (Sebastian 02.12: „nu e încadrat perfect în pagină”): toate cele 10 secțiuni vizibile, pe două rânduri când nu încap (înainte ultimele erau ascunse la dreapta)
     var CSS_ECO = '<style id="eco-incadrare">html.in-eco .bara{border-radius:24px;align-items:flex-start}html.in-eco nav{flex-wrap:wrap;overflow:visible;row-gap:4px}' +
-      'html.in-eco nav button{padding:7px 12px;min-height:36px}html.in-eco .k-btn{align-self:center}html.in-eco main{padding:14px 4px 60px}@media (max-width:900px){html.in-eco nav{flex-wrap:nowrap;overflow-x:auto}}</style>';
+      'html.in-eco nav button{padding:7px 12px;min-height:36px}html.in-eco .k-btn{align-self:center}html.in-eco main{padding:14px 4px 60px}@media (max-width:900px){html.in-eco nav{flex-wrap:nowrap;overflow-x:auto}}' +
+      // v0.12.0 (Sebastian 02.12: designul de la Taskuri peste tot): cardurile de etape nuanțate în culoarea lor, cu punct, nu cu bară jos
+      'html.in-eco .pas{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 15%,var(--surf)) 0%,var(--surf) 64%)!important;border-color:color-mix(in srgb,var(--c) 32%,var(--line))!important}' +
+      'html.in-eco .pas .bar{left:auto;right:16px;top:16px;bottom:auto;width:10px;height:10px;border-radius:50%}html.in-eco .pas:not(.zero) b{color:var(--c)}html.in-eco .pas.zero{opacity:.75}</style>';
     h = h.indexOf('</head>') >= 0 ? h.replace('</head>', CSS_ECO + '</head>') : h.replace('<head>', '<head>' + CSS_ECO);
     document.open(); document.write(h); document.close();
   }
   if (C && C.html && Date.now() - (C.t || 0) < 14 * 864e5) {
-    try { porneste(C.html); } catch (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); }
+    // v0.12.0: după ce documentul s-a încărcat (un document.write cât încă se citește pagina se adaugă la ea în loc s-o înlocuiască)
+    var pornesteDinMemorie = function () { setTimeout(function () { try { porneste(C.html); } catch (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); } }, 0); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pornesteDinMemorie); else pornesteDinMemorie();
     cerePagina(C.v).catch(function () { });   // în fundal: dacă platforma are altă versiune, o ține minte pentru data viitoare
   } else {
     cerePagina('').then(function (j) { porneste(j.html); }).catch(function (e) { stare('Contractele nu s-au deschis', String(e && e.message || e)); });
