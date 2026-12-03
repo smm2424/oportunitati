@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KNB30twTkThGSH3l04j0uu+exEm7l+E6GABkIA4cBUQ='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qhTdroLcJV3leHbJkwM7b9UCkSJ6MsSpjtfJyvRAlmc='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
 <meta name="theme-color" content="#06120B">
 <title>Ecosistem TEG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1098,7 +1098,7 @@ main[data-s] .sectiune>h2.gh::before{display:none}
 
 <script>
 'use strict';
-var VER = '0.16.0';
+var VER = '0.16.1';
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('încadrat'); }
 var API = 'https://script.google.com/macros/s/AKfycbwbmB-2kFQXtYGAWs1skzBr2QVOBTBF8Tc4VcWWpbelzpO6Yssfx1UYxk1mOqLnkpEsAQ/exec';
 var S = { sesiune: null };
@@ -1889,6 +1889,18 @@ function randFisaTask(id, t, fir, pregatit) {
   $('tcText').oninput = function () { this.style.height = 'auto'; this.style.height = Math.min(200, this.scrollHeight) + 'px'; };
   pornesteClaude(id, { task: id }, function (f) { return urcaPeTask(id, f); }, null, true);
 }
+// v0.16.1: pe pagina Asistent Claudiu, Ctrl + V cu o captură merge și când nu ești în câmpul de mesaj (după ce ai dat clic în conversație sau în listă)
+document.addEventListener('paste', function (e) {
+  if (location.hash.slice(1) !== 'asistent' || !$('asText') || e.defaultPrevented) return;
+  var tg = e.target, ed = tg && (tg.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName));
+  if (ed && tg !== $('asText')) return;
+  var it = Array.from((e.clipboardData || {}).items || []).filter(function (x) { return x.kind === 'file'; });
+  if (!it.length) return;
+  e.preventDefault();
+  it.forEach(function (x) { var f = x.getAsFile(); if (!f || AS.fis.length >= 5) return; var ext = (f.type.split('/')[1] || 'png').replace('jpeg', 'jpg');
+    AS.fis.push(new File([f], f.name && f.name !== 'image.png' ? f.name : 'Captura ' + new Date().toLocaleString('ro-RO').replace(/[\/:]/g, '-').replace(/,\s*/g, ' ') + '.' + ext, { type: f.type })); });
+  deseneazaAtas(); $('asText').focus(); toast('Am atașat captura. Pleacă la trimitere.');
+});
 // lipirea unei capturi de ecran (Ctrl + V) într-un câmp: imaginea devine atașament
 function lipesteFisiere(el, adauga) {
   if (!el) return;
@@ -2922,6 +2934,9 @@ PAGINI.asistent = async function (m) {
   $('asText').onkeydown = function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) trimiteAs(); };
   $('asText').oninput = function () { this.style.height = 'auto'; this.style.height = Math.min(240, this.scrollHeight) + 'px'; };
   $('asFis').onchange = function () { Array.from(this.files).forEach(function (f) { if (AS.fis.length < 5) AS.fis.push(f); }); this.value = ''; deseneazaAtas(); };
+  // v0.16.1 (Sebastian 03.12.2026 13:39: „am făcut un screenshot, am vrut să-i dau paste în Asistent Claudiu și nu a mers”): lipirea capturii merge și aici,
+  // în câmpul de mesaj și oriunde în pagină (lista, conversația), nu doar în fișe
+  lipesteFisiere($('asText'), function (f) { if (AS.fis.length < 5) { AS.fis.push(f); deseneazaAtas(); } else toast('Cel mult 5 atașamente la un mesaj.', { err: true }); });
   if (AS_TEXT) { $('asText').value = AS_TEXT; AS_TEXT = ''; }
   randeazaChat(); deseneazaAtas();
   if (AS.sid) sondeaza();
@@ -2942,7 +2957,8 @@ function citesteFisiere(files) {
     var r = new FileReader(); r.onload = function () { ok({ nume: f.name, mime: f.type, date: String(r.result).split(',')[1] }); }; r.onerror = function () { nu(new Error('Nu am putut citi ' + f.name)); }; r.readAsDataURL(f); }); }));
 }
 async function trimiteAs() {
-  var text = $('asText').value.trim(); if (!text) return;
+  var text = $('asText').value.trim(); if (!text && AS.fis.length) text = AS.fis.length > 1 ? 'Ți-am atașat ' + AS.fis.length + ' fișiere.' : 'Ți-am atașat un fișier.';   // v0.16.1: captura se poate trimite și fără text
+  if (!text) return;
   $('asTrimite').disabled = true;
   try {
     var atas = await citesteFisiere(AS.fis);
