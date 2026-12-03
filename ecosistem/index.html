@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NTbMq8HGX/Ih/pbUZQ2nNIjD2bmM0YOZtukGSQPaJjo='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SIK5wrQSaKS/BWlMfJ/r61uvBBb7FLSwaNnXgz4A+Fw='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; img-src 'self' data:; frame-src 'self' https://drive.google.com https://docs.google.com; base-uri 'none'; form-action 'none'; manifest-src 'none'">
 <meta name="theme-color" content="#06120B">
 <title>Ecosistem TEG</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -866,7 +866,7 @@ html.vt .pagina{animation:none}
 .dq-q{font-size:clamp(17px,1.7vw,20px);font-weight:600;line-height:1.45;margin:0 0 14px;padding-left:14px;border-left:3px solid var(--sc,var(--moss));white-space:pre-line}
 .dq-refs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
 .dq-ref{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;background:var(--sunk);transition:border-color .16s var(--ease),transform .16s var(--ease)}
-.dq-firme{margin-top:-6px}.dq-din{margin:-4px 0 10px}.dq-rand+.dq-rand{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+.dq-firme{margin-top:-6px}.dq-gata{margin-top:16px;max-width:920px}.dq-gata summary{cursor:pointer}.dq-gata ul{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:12px}.dq-gata li{line-height:1.45}.dq-din{margin:-4px 0 10px}.dq-rand+.dq-rand{margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
 .dq-ref:hover{border-color:var(--sc,var(--moss));color:var(--ink);transform:translateY(-1px)}.dq-ref .i{width:15px;height:15px}
 .dq-deja{display:grid;gap:8px;margin:0 0 18px;font-size:14px;color:var(--ink2)}.dq-deja div{padding:10px 12px;border-radius:12px;background:var(--sunk);white-space:pre-line}.dq-deja b{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px}
 .dq-var{display:grid;gap:8px;margin:0 0 16px}.dq-var>.mic-t{margin:0 0 2px}
@@ -1098,7 +1098,7 @@ main[data-s] .sectiune>h2.gh::before{display:none}
 
 <script>
 'use strict';
-var VER = '0.14.0';
+var VER = '0.14.2';
 if (window.top !== window.self) { document.documentElement.innerHTML = ''; throw new Error('încadrat'); }
 var API = 'https://script.google.com/macros/s/AKfycbwbmB-2kFQXtYGAWs1skzBr2QVOBTBF8Tc4VcWWpbelzpO6Yssfx1UYxk1mOqLnkpEsAQ/exec';
 var S = { sesiune: null };
@@ -2082,14 +2082,17 @@ var ETICHETE = { cauta_drive: 'Caut în Drive', lista_folder: 'Citesc un folder'
 // v0.10.0 (Sebastian 26-27.11): întrebarea, variante simple / multiple + text liber, linkuri la referințe; răspunsul pleacă la bot (cutia de comenzi).
 // v0.11.0 (02.12): textul rescris clar de Claudiu (rânduri scurte, îngroșări, întrebarea clară, variante reale), documentele deschise în dreapta
 // paginii pe calculator, atașare de document / poză și lipire de captură (Ctrl + V).
-var DQ = { f: '', firma: '', id: null, d: null, sel: {}, lib: {}, prep: {}, cer: {}, poll: 0, fis: {}, doc: null, var: {}, tok: 0 };
+var DQ = { f: '', firma: '', id: null, d: null, sel: {}, lib: {}, prep: {}, cer: {}, poll: 0, fis: {}, doc: null, var: {}, tok: 0, forta: {} };
 var DQ_STD = { multiplu: false, variante: ['Achitat (scrie data)', 'Anulat, nu mai e de plată', 'Rămâne deschis, revin'], std: true };
 var DQ_ST = { IN_COADA: ['info', 'trimis, în coadă la bot'], APLICAT: ['ok', 'scris în foaie'], DEJA_APLICAT: ['ok', 'era deja în foaie'], SIMULARE_OK: ['warn', 'simulare (cutia botului nu e armată)'], REFUZAT: ['hot', 'refuzat de bot'], EROARE: ['hot', 'eroare la bot'] };
 // v0.14.0 (Sebastian 03.12: „o clarificare pe un subiect per firmă … mai clar de răspuns”; „în dreapta e un singur rând, e rău”): un punct din foaie se
 // împarte în carduri (o firmă + un subiect, cu rândurile lui); un punct încă nepregătit de Claudiu = un singur card cu tot punctul.
 function dqCarduri(q) {
   var p = dqPrep(q);
+  if (p && p.gata && Array.isArray(p.carduri) && !p.carduri.length && !DQ.forta[q.nr]) return [];   // v0.14.2: răspuns dat la tot, așteaptă aplicarea
   if (p && Array.isArray(p.carduri) && p.carduri.length) return p.carduri.map(function (c, i) { return { id: q.nr + '|' + c.k, q: q, k: c.k, i: i, n: p.carduri.length, c: c, firma: c.firma || q.firma, p: p }; });
+  if (p && p.gata) return [{ id: q.nr + '|', q: q, k: '', i: 0, n: 1, firma: q.firma, p: p, c: { subiect: p.titlu || q.subiect, puncte: ['Răspuns dat deja: ' + (p.aplicat || '')], intrebare: q.intrebare || 'Ce mai e de făcut la punctul ăsta?',
+    multiplu: false, variante: DQ_STD.variante, randuri: q.randuri.map(function (x) { return x.r; }), suma: q.suma } }];   // „Întreabă oricum”
   var c0 = p ? { subiect: p.titlu || q.subiect, puncte: p.puncte || [], intrebare: p.intrebare || '', multiplu: !!p.multiplu, variante: p.variante || [], randuri: q.randuri.map(function (x) { return x.r; }), suma: q.suma } : null;
   return [{ id: q.nr + '|', q: q, k: '', i: 0, n: 1, c: c0, firma: q.firma, p: p }];
 }
@@ -2109,6 +2112,15 @@ function dqToate() {
   out.sort(function (a, b) { return dqRang(a.firma) - dqRang(b.firma) || String(a.firma || '').localeCompare(String(b.firma || '')) || a.q.nr - b.q.nr || a.i - b.i; });
   return out;
 }
+// v0.14.2: punctele la care s-a răspuns deja la tot (Claudiu nu mai face carduri): separat, cu „Întreabă oricum”
+function dqGataHtml() {
+  if (DQ.f === 'trimise') return '';
+  var l = ((DQ.d || {}).intrebari || []).filter(function (q) { var p = dqPrep(q); return q.pentru === DQ.f && p && p.gata && !DQ.forta[q.nr] && (!DQ.firma || q.firma === DQ.firma); });
+  if (!l.length) return '';
+  return '<details class="panou dq-gata"><summary><b>' + l.length + (l.length === 1 ? ' punct are' : ' puncte au') + ' deja răspuns la tot</b> și ' + (l.length === 1 ? 'așteaptă' : 'așteaptă') + ' aplicarea în cash flow (mentenanța zilnică)</summary><ul>' +
+    l.map(function (q) { var p = dqPrep(q); return '<li><span class="pill">Nr. ' + q.nr + '</span> <b>' + esc(p.titlu || q.subiect) + '</b><br><span class="mic-t">' + esc(p.aplicat || '') + '</span> <button type="button" class="btn ghost mic" data-forta="' + q.nr + '">Întreabă oricum</button></li>'; }).join('') + '</ul></details>';
+}
+function dqGataLeaga() { document.querySelectorAll('.dq-gata [data-forta]').forEach(function (b) { b.onclick = function () { DQ.forta[b.dataset.forta] = 1; DQ.id = b.dataset.forta + '|'; dqArata(); }; }); }
 function dqLista() { var l = dqToate(); return DQ.firma ? l.filter(function (x) { return (x.firma || '') === DQ.firma; }) : l; }
 function dqCur() { var l = dqLista(); return l.filter(function (x) { return x.id === DQ.id; })[0] || null; }
 function dqUrlRand(q, r) { var m = (q.randuri || []).filter(function (x) { return x.r === r; })[0]; return m ? m.url : (q.link || '#'); }
@@ -2167,7 +2179,7 @@ function dqArata() {
   var l = dqLista(), idx = l.findIndex(function (x) { return x.id === DQ.id; });
   if (idx < 0 && DQ.id) { var nr0 = DQ.id.split('|')[0]; idx = l.findIndex(function (x) { return String(x.q.nr) === nr0 && !dqTrimisCard(x); }); }
   if (idx < 0) { idx = l.findIndex(function (x) { return !dqTrimisCard(x); }); if (idx < 0) idx = 0; }
-  if (!l.length) { z.innerHTML = '<div class="panou gol"><b>' + (DQ.f === 'trimise' ? 'Nimic trimis din Ecosistem încă' : 'Nimic aici') + '</b>' + (DQ.f === 'trimise' ? 'Răspunsurile trimise de aici apar în lista asta, cu ce a făcut botul cu ele.' : 'Nu sunt puncte deschise în categoria asta.') + '</div>'; $('dqDoc').innerHTML = ''; return; }
+  if (!l.length) { z.innerHTML = '<div class="panou gol"><b>' + (DQ.f === 'trimise' ? 'Nimic trimis din Ecosistem încă' : 'Nimic aici') + '</b>' + (DQ.f === 'trimise' ? 'Răspunsurile trimise de aici apar în lista asta, cu ce a făcut botul cu ele.' : 'Nu sunt puncte deschise în categoria asta.') + '</div>' + dqGataHtml(); dqGataLeaga(); $('dqDoc').innerHTML = ''; return; }
   var x = l[idx], q = x.q, c = x.c, p = x.p, schimbat = DQ.id !== x.id; DQ.id = x.id;
   var tr = dqTrimisCard(x), rows = c ? (c.randuri || []) : q.randuri.map(function (y) { return y.r; });
   var refs = (rows.length > 1 ? '<a class="dq-ref k-verde" data-toate="1" href="' + esc(urlSigur(dqUrlRand(q, rows[0]))) + '" target="_blank" rel="noopener noreferrer">' + ic('foaie') + 'Toate rândurile (' + rows.length + ')</a>' : '') +
@@ -2194,8 +2206,8 @@ function dqArata() {
     '<div class="dq-atas"><label class="btn sec mic" for="dqFis">' + ic('clips') + 'Atașează document sau poză</label><input type="file" id="dqFis" class="sr" multiple accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx"><div id="dqAtas" class="atas-l"></div></div>';
   h += '<div class="dq-jos"><button type="button" class="btn sec" id="dqInapoi"' + (idx ? '' : ' disabled') + '>Înapoi</button><button type="button" class="btn sec" id="dqSari"' + (idx < l.length - 1 ? '' : ' disabled') + '>Sari peste</button>' +
     '<span class="dq-sp"></span>' + (x.fantoma ? '' : '<button type="button" class="btn" id="dqTrimite">' + ic('trimite') + 'Trimite răspunsul</button>') + '</div>' +
-    '<p class="mic-t dq-taste">Taste: 1-4 aleg varianta, ← → mut cardul, Ctrl + Enter trimit.</p></article>';
-  z.innerHTML = h;
+    '<p class="mic-t dq-taste">Taste: 1-4 aleg varianta, ← → mut cardul, Ctrl + Enter trimit.</p></article>' + dqGataHtml();
+  z.innerHTML = h; dqGataLeaga();
   if (!x.fantoma) {
     dqVariante(x);
     var fis = DQ.fis[x.id] || (DQ.fis[x.id] = []);
@@ -2212,8 +2224,8 @@ function dqArata() {
   if (schimbat || !$('dqDoc').innerHTML) {
     if (dqLat()) { var t0 = z.querySelector('.dq-ref[data-toate]') || z.querySelector('.dq-ref[data-cf]'); if (t0) dqRanduriPanou(x, t0); else { var prima = z.querySelector('.dq-ref[data-pv]') || z.querySelector('.dq-ref[data-punct]'); if (prima) dqDeschideDoc(x, prima); } }
   }
-  if (!p) dqCerePrep(q);
-  var urm = l[idx + 1]; if (urm && !dqPrep(urm.q)) dqCerePrep(urm.q, true);
+  if (!p && !q.eroarePrep) dqCerePrep(q);   // după o eroare nu se mai cere din nou la fiecare afișare (bucla de cereri)
+  var urm = l[idx + 1]; if (urm && !dqPrep(urm.q) && !urm.q.eroarePrep) dqCerePrep(urm.q, true);
 }
 // v0.14.0: panoul din dreapta arată TOATE rândurile cardului, unul sub altul (înainte: doar primul rând al punctului, chiar dacă era rezolvat)
 async function dqRanduriPanou(x, a) {
