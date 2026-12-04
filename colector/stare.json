@@ -1,18 +1,18 @@
 {
- "colectat": "2026-12-03T12:54:03Z",
+ "colectat": "2026-12-04T05:17:17Z",
  "tinte": {
   "fs1": {
-   "eroare": "HTTPError: HTTP Error 403: Forbidden",
-   "incercari": 2
+   "http": 200,
+   "n": 473
   },
   "fs2": {
-   "eroare": "HTTPError: HTTP Error 403: Forbidden",
-   "incercari": 2
+   "http": 200,
+   "n": 50
   },
   "s20": {
    "http": 200,
-   "caractere": 43120,
-   "linkuri": 73
+   "caractere": 42822,
+   "linkuri": 72
   },
   "pmtm": {
    "http": 200,
@@ -21,12 +21,12 @@
   },
   "pmtm2": {
    "http": 200,
-   "caractere": 15746,
+   "caractere": 15747,
    "linkuri": 26
   },
   "mfas": {
    "http": 200,
-   "caractere": 132243,
+   "caractere": 132175,
    "linkuri": 395,
    "url": "https://mfinante.gov.ro/scheme_noi"
   },
