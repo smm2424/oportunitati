@@ -1,9 +1,9 @@
 {
- "colectat": "2026-12-04T19:27:14Z",
+ "colectat": "2026-12-05T13:25:00Z",
  "tinte": {
   "fs1": {
    "http": 200,
-   "n": 477
+   "n": 476
   },
   "fs2": {
    "http": 200,
@@ -11,22 +11,22 @@
   },
   "s20": {
    "http": 200,
-   "caractere": 43053,
+   "caractere": 43140,
    "linkuri": 73
   },
   "pmtm": {
    "http": 200,
-   "caractere": 30577,
+   "caractere": 30576,
    "linkuri": 49
   },
   "pmtm2": {
    "http": 200,
-   "caractere": 15745,
+   "caractere": 15746,
    "linkuri": 26
   },
   "mfas": {
    "http": 200,
-   "caractere": 132243,
+   "caractere": 132175,
    "linkuri": 395,
    "url": "https://mfinante.gov.ro/scheme_noi"
   },
