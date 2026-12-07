@@ -40,6 +40,8 @@ a{color:#C6EB6A;font-weight:600;text-decoration:none}a:hover{text-decoration:und
 <script>
 (function () {
   var APP = 'https://script.google.com/a/macros/teg.ro/s/AKfycby5np0GadIIN-S3m0OTLfNFx8OBZuDhxDIIeXpsmrRaHY7NvYbddfU24RhT3WbHiwAA/exec';
+  // 07.12.2026: contracte.teg.ro/?c=CTR-2026-0284 deschide direct contractul (ID-ul trece mai departe doar dacă arată ca un ID de contract)
+  var c = /[?&]c=([A-Za-z]{2,4}-\d{4}-\d{3,5})(?:&|$)/.exec(location.search); if (c) APP += '?c=' + encodeURIComponent(c[1].toUpperCase());
   document.getElementById('link').href = APP;
   var ua = navigator.userAgent;
   // Safari (iPhone, iPad, Mac) blochează logarea Google într-o pagină inclusă → acolo mergem direct
