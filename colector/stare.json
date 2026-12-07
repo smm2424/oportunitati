@@ -1,5 +1,5 @@
 {
- "colectat": "2026-12-06T18:52:59Z",
+ "colectat": "2026-12-07T15:30:07Z",
  "tinte": {
   "fs1": {
    "eroare": "HTTPError: HTTP Error 403: Forbidden",
@@ -11,8 +11,8 @@
   },
   "s20": {
    "http": 200,
-   "caractere": 42766,
-   "linkuri": 72
+   "caractere": 44003,
+   "linkuri": 74
   },
   "pmtm": {
    "http": 200,
