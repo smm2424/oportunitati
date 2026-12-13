@@ -1,5 +1,5 @@
 {
- "colectat": "2026-12-13T02:20:13Z",
+ "colectat": "2026-12-13T19:10:08Z",
  "tinte": {
   "fs1": {
    "http": 200,
@@ -11,8 +11,8 @@
   },
   "s20": {
    "http": 200,
-   "caractere": 42842,
-   "linkuri": 73
+   "caractere": 42629,
+   "linkuri": 72
   },
   "pmtm": {
    "http": 200,
@@ -26,7 +26,7 @@
   },
   "mfas": {
    "http": 200,
-   "caractere": 132175,
+   "caractere": 132243,
    "linkuri": 395,
    "url": "https://mfinante.gov.ro/scheme_noi"
   },
