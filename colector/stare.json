@@ -1,5 +1,5 @@
 {
- "colectat": "2026-12-14T20:59:14Z",
+ "colectat": "2026-12-15T07:57:39Z",
  "tinte": {
   "fs1": {
    "http": 200,
@@ -11,12 +11,12 @@
   },
   "s20": {
    "http": 200,
-   "caractere": 42968,
-   "linkuri": 72
+   "caractere": 41873,
+   "linkuri": 68
   },
   "pmtm": {
    "http": 200,
-   "caractere": 30577,
+   "caractere": 30576,
    "linkuri": 49
   },
   "pmtm2": {
