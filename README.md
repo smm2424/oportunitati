@@ -1,10 +1,7 @@
-# TEG Oportunități — pagina publicată
+# TEG - pagini publice fără date
 
-Repo-ul conține doar pagina dashboard-ului intern TEG Oportunități (HTML static: `index.html`, `robots.txt`).
-
-- Datele nu sunt în acest repo: pagina le încarcă doar după introducerea PIN-ului.
-- Codul sursă e într-un repo privat; pagina se publică de acolo cu `scripts/publica-pages.sh`.
-- Pagina nu se indexează (`noindex`).
+Pagina de la rădăcină (`index.html`) doar trimite spre https://ecosistem.teg.ro/#oportunitati: licitațiile și finanțările sunt doar în Ecosistem (din 12.12.2026).
+Paginile de aici nu se indexează (`noindex`) și nu conțin date.
 
 ## vanzari/2026/ și vanzari/2027/ (din 26.10.2026)
 Paginile dashboard-ului de vânzări CODRU (2026 încheiat, 2027 deschis). Nici ele nu conțin date: cer dashboard-ul de la un web app Apps Script („CODRU - Dashboard vanzari (web app)”, contul sebastian@teg.ro), doar cu cheia personală din link (`#k=…`); fără cheie validă, web app-ul răspunde „acces refuzat”.
