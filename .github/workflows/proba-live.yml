@@ -1,0 +1,13 @@
+name: Proba live
+on:
+  push:
+    branches: [proba-live]
+permissions:
+  contents: read
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 colector/live/proba.py
