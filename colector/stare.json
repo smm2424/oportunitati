@@ -1,22 +1,22 @@
 {
- "colectat": "2026-12-31T18:13:01Z",
+ "colectat": "2027-01-01T12:53:22Z",
  "tinte": {
   "fs1": {
-   "http": 200,
-   "n": 478
+   "eroare": "HTTPError: HTTP Error 403: Forbidden",
+   "incercari": 2
   },
   "fs2": {
-   "http": 200,
-   "n": 50
+   "eroare": "HTTPError: HTTP Error 403: Forbidden",
+   "incercari": 2
   },
   "s20": {
    "http": 200,
-   "caractere": 43019,
-   "linkuri": 73
+   "caractere": 42404,
+   "linkuri": 70
   },
   "pmtm": {
    "http": 200,
-   "caractere": 30580,
+   "caractere": 30581,
    "linkuri": 49
   },
   "pmtm2": {
